@@ -140,31 +140,23 @@ export function HomePage() {
     <PageShell>
       <section>
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 lg:pb-20 lg:pt-16">
-          <h1 className="max-w-5xl text-[2.5rem] leading-[1.06] sm:text-[3.5rem]">
-            AIGP practice questions, with the reasoning behind every answer
-          </h1>
-          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted sm:text-xl">
-            {totalQuestions > 0 ? `${totalQuestions} questions` : 'Questions'} across the five domains of the IAPP AI
-            Governance Professional exam. Free, and you don&apos;t need an account.
-          </p>
+          <h1 className="text-center text-[2.75rem] leading-[1.04] sm:text-[4.5rem]">Study for the AIGP exam, free</h1>
 
-          <div className="mt-12 grid items-start gap-10 lg:mt-14 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
-            <SampleCard />
+          <div className="mt-12 grid items-start gap-10 lg:mt-16 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
             <div className="lg:pt-8">
-              <h2 className="text-2xl">Try one before you start</h2>
-              <p className="mt-3 leading-relaxed text-muted">
-                Pick an answer and check it. You&apos;ll see which one is right and why it&apos;s right, the same as
-                every question in the practice sets.
+              <h2 className="text-2xl">Start practicing immediately</h2>
+              <p className="mt-3 text-lg leading-relaxed text-muted">
+                {totalQuestions > 0 ? `${totalQuestions} questions` : 'Questions'} across the five domains of the IAPP
+                AI Governance Professional exam. Immediate feedback with detailed explanations. No account or sign-up
+                necessary.
               </p>
-              <p className="mt-3 leading-relaxed text-muted">
-                On a keyboard, press A to D to pick and Enter to check.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <div className="mt-8">
                 <Link to="/practice" className={buttonClasses('primary', 'px-6 py-3 text-base')}>
                   Start practicing
                 </Link>
               </div>
             </div>
+            <SampleCard />
           </div>
         </div>
       </section>

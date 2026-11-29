@@ -108,10 +108,12 @@ printed-form blue), darkened to `#1376b3` so white text on it passes AA.
 
 ## Pages
 
-- **Home:** headline and subtext across the full width, then the sample card
-  with a short "Try one before you start" note beside it (owner, 2026-11-29:
-  not the usual copy-left, example-right hero). Then costs (sourced from
-  the IAPP store, with the check date in the copy), then this week's news.
+- **Home:** site name "AI Governance Professional Prep" ("AIGP Prep" on
+  phones). A large centered headline, "Study for the AIGP exam, free". Below
+  it, "Start practicing immediately" on the left (question count, feedback
+  line, no sign-up, button) and the sample question on the right (owner,
+  2026-11-29). Then costs (sourced from the IAPP store, with the check date in
+  the copy).
 - **Practice:** the five domains as a checklist (Setup was merged in, and
   `/quiz/:certId/setup` redirects here). A bar pinned to the bottom shows the
   question count and "Start practice". Plain words only: no card-game
