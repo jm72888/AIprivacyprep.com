@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { QuestionCard } from '../components/QuestionCard'
-import { CertBadge } from '../components/CertBadge'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { buttonClasses } from '../components/Button'
+import { QuestionDeck } from '../components/QuestionDeck'
 import { PageShell } from '../components/SiteHeader'
 import { localDataClient } from '../lib/localDataClient'
-import { certifications } from '../data/certifications'
 import type { Attempt, AttemptAnswer, Domain, Question } from '../lib/types'
 
 interface LocationState {
@@ -26,7 +25,7 @@ export function QuizPage() {
 
   useEffect(() => {
     if (domainIds.length === 0) {
-      navigate(`/quiz/${certId}/setup`, { replace: true })
+      navigate('/practice', { replace: true })
       return
     }
     Promise.all([localDataClient.drawQuestions(certId, domainIds), localDataClient.listDomains(certId)]).then(
@@ -35,13 +34,30 @@ export function QuizPage() {
         setDomains(domainList)
       },
     )
-  }, [certId, domainIds, navigate])
+    // domainIds comes from navigation state and is stable for this page visit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [certId])
 
   if (!questions) return null
 
+  if (questions.length === 0) {
+    return (
+      <PageShell>
+        <div className="mx-auto max-w-xl px-4 py-20 sm:px-6">
+          <h1 className="text-2xl">No questions left in those domains</h1>
+          <p className="mt-2 text-muted">Choose different domains on the practice page.</p>
+          <Link to="/practice" className={buttonClasses('primary', 'mt-6')}>
+            Back to practice
+          </Link>
+        </div>
+      </PageShell>
+    )
+  }
+
   const current = questions[currentIndex]
-  const certification = certifications.find((c) => c.id === certId)
   const currentDomain = domains.find((d) => d.id === current.domainId)
+  const isLast = currentIndex + 1 === questions.length
+  const left = questions.length - currentIndex
 
   function handleSubmit(choiceIndex: number) {
     if (submittedIndex !== null) return
@@ -59,12 +75,11 @@ export function QuizPage() {
   }
 
   function handleNext() {
-    if (currentIndex + 1 < questions!.length) {
+    if (!isLast) {
       setCurrentIndex((i) => i + 1)
       setSubmittedIndex(null)
       return
     }
-
     const attempt: Attempt = {
       id: crypto.randomUUID(),
       certificationId: certId,
@@ -77,48 +92,25 @@ export function QuizPage() {
     navigate(`/quiz/${certId}/results`, { state: { attempt } })
   }
 
-  function handleBack() {
-    navigate(`/quiz/${certId}/setup`)
-  }
-
-  const progress = ((currentIndex + (submittedIndex !== null ? 1 : 0)) / questions.length) * 100
-
   return (
     <PageShell>
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="mb-5">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <div className="flex min-w-0 items-center gap-2">
-              {certification && <CertBadge certId={certification.id} code={certification.code} />}
-              {currentDomain && <span className="truncate text-sm font-medium text-muted">{currentDomain.name}</span>}
-            </div>
-            <span className="text-sm font-semibold tabular-nums">
-              Question {currentIndex + 1} <span className="font-medium text-muted">of {questions.length}</span>
-            </span>
-          </div>
-          <div
-            className="mt-3 h-2 overflow-hidden rounded-full bg-line"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress)}
-            aria-label="Quiz progress"
-          >
-            <div
-              className="h-full rounded-full bg-brand transition-transform duration-500 ease-out"
-              style={{ width: '100%', transform: `translateX(-${100 - progress}%)` }}
-            />
-          </div>
-        </div>
-        <QuestionCard
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
+        <QuestionDeck
           key={current.id}
           question={current}
-          index={currentIndex}
-          total={questions.length}
+          cardsBehind={questions.length - currentIndex - 1}
+          topLeft={currentDomain?.name}
+          topRight={left === 1 ? 'Last question' : `${left} questions left`}
+          srLabel={`Question ${currentIndex + 1} of ${questions.length}`}
           submittedIndex={submittedIndex}
           onSubmit={handleSubmit}
           onNext={handleNext}
-          onBack={handleBack}
+          nextLabel={isLast ? 'See results' : 'Next question'}
+          secondaryAction={
+            <Link to="/practice" className={buttonClasses('ghost', 'px-0')}>
+              Change domains
+            </Link>
+          }
         />
       </div>
     </PageShell>

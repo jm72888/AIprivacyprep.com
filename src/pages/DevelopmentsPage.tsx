@@ -14,8 +14,8 @@ function DevelopmentCard({ item }: { item: Development }) {
   return (
     <article className="border-t border-line py-8">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-        <span className="font-semibold text-info">{item.category}</span>
-        <span className="font-medium text-muted">{item.region}</span>
+        <span className="font-semibold">{item.category}</span>
+        <span className="text-muted">{item.region}</span>
         <span className="text-muted" aria-hidden="true">
           &middot;
         </span>
@@ -23,7 +23,7 @@ function DevelopmentCard({ item }: { item: Development }) {
           {formatDate(item.publishedDate, shortDate)}
         </time>
       </div>
-      <h3 className="mt-2 max-w-4xl text-2xl font-bold leading-snug tracking-[-0.02em]">{item.title}</h3>
+      <h3 className="mt-2 max-w-4xl text-2xl leading-snug">{item.title}</h3>
       <div className="mt-3 max-w-4xl space-y-3 text-[1.0625rem] leading-relaxed text-muted">
         {item.summary.split(/\n\s*\n/).map((paragraph, i) => (
           <p key={i}>{paragraph}</p>
@@ -33,7 +33,7 @@ function DevelopmentCard({ item }: { item: Development }) {
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-brand"
+        className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-ink"
       >
         Read at {item.source}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5" aria-hidden="true">
@@ -56,16 +56,16 @@ export function DevelopmentsPage() {
   return (
     <PageShell>
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="text-4xl font-bold tracking-[-0.03em] sm:text-5xl">This week&apos;s developments</h1>
+        <h1 className="text-4xl sm:text-5xl">This week&apos;s developments</h1>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">
-          The most important news in AI data governance and privacy law, from regulators, legislatures,
-          courts, and industry. Updated every Monday.
+          News in AI governance and privacy law from regulators, legislatures, courts and companies, with
+          a short summary of each. A new roundup goes up every Monday.
         </p>
 
         {!week && (
-          <div className="mt-8 rounded-2xl border-2 border-dashed border-line px-6 py-14 text-center">
-            <h2 className="text-lg font-semibold">The first roundup is on its way</h2>
-            <p className="mt-1 text-muted">New developments are posted every Monday. Check back soon.</p>
+          <div className="mt-10 border-t border-line pt-8">
+            <h2 className="text-xl">No roundup yet</h2>
+            <p className="mt-1 text-muted">The first one goes up on a Monday.</p>
           </div>
         )}
 
@@ -73,7 +73,7 @@ export function DevelopmentsPage() {
           <>
             <div className="mt-10 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold">Week of {formatDate(week.weekOf, longDate)}</h2>
+                <h2 className="text-xl">Week of {formatDate(week.weekOf, longDate)}</h2>
                 <p className="mt-0.5 text-sm text-muted">
                   Covering {formatDate(week.periodStart, shortDate)} to {formatDate(week.periodEnd, shortDate)}
                 </p>
@@ -87,7 +87,7 @@ export function DevelopmentsPage() {
                       setWeekOf(e.target.value)
                       setCategory('All')
                     }}
-                    className="rounded-lg bg-surface px-3 py-2 text-ink ring-1 ring-line"
+                    className="rounded-md bg-surface px-3 py-2 text-ink ring-1 ring-line"
                   >
                     {weeklyDevelopments.map((w) => (
                       <option key={w.weekOf} value={w.weekOf}>
@@ -100,14 +100,14 @@ export function DevelopmentsPage() {
             </div>
 
             {categoriesThisWeek.length > 1 && (
-              <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-b border-line" role="group" aria-label="Filter by category">
                 {(['All', ...categoriesThisWeek] as const).map((c) => (
                   <button
                     key={c}
                     onClick={() => setCategory(c)}
                     aria-pressed={category === c}
-                    className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
-                      category === c ? 'bg-ink text-canvas' : 'text-muted ring-1 ring-inset ring-line hover:text-ink hover:ring-ink/40'
+                    className={`-mb-px border-b-2 pb-2.5 text-sm transition-colors duration-150 ${
+                      category === c ? 'border-pick text-ink' : 'border-transparent text-muted hover:text-ink'
                     }`}
                   >
                     {c}
@@ -116,7 +116,7 @@ export function DevelopmentsPage() {
               </div>
             )}
 
-            <div className="mt-8 border-b border-line">
+            <div className="mt-2 border-b border-line">
               {items.map((item) => (
                 <DevelopmentCard key={item.url} item={item} />
               ))}

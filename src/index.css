@@ -1,48 +1,41 @@
 @import "tailwindcss";
+@import "@fontsource-variable/gabarito";
+@import "@fontsource-variable/inter";
 
+/*
+  Direction: the card deck. See DESIGN.md.
+  Colors are named for their job, not their hue.
+*/
 @theme {
-  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Inter for reading (questions, answers, text). */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Gabarito for headings, numbers and keycaps (owner, 2026-11-29). */
+  --font-display: "Gabarito Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Graphite neutrals with a single signal-orange accent. */
-  --color-canvas: #f3f3f0;
-  --color-surface: #fbfbf9;
-  --color-ink: #171716;
-  --color-muted: #595954;
-  --color-line: #d9d9d3;
+  --color-canvas: #ffffff;
+  --color-sky: #c2def6;
+  --color-surface: #ffffff;
+  --color-ink: #1d1f22;
+  --color-muted: #51555c;
+  --color-line: #dfe2e6;
 
-  --color-brand: #c4410e;
-  --color-brand-strong: #9c3309;
-  --color-brand-soft: #fbe9df;
+  /* Blue: "your pick" and "where you are". Never decoration. */
+  --color-pick: #1376b3;
+  /* Black: "do something" (main buttons). */
+  --color-act: #1d1f22;
 
-  /* Secondary: petrol blue marks information and reference content. Orange stays for actions. */
-  --color-info: #1f4e5f;
-  --color-info-soft: #e6eef0;
+  --color-good: #17703e;
+  --color-bad: #c42b23;
 
-  --color-good: #1a7148;
-  --color-good-soft: #e3f1e8;
-  --color-bad: #b42318;
-  --color-bad-soft: #fbe8e6;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 
-  /* One tight corner scale across the site. */
-  --radius-md: 4px;
-  --radius-lg: 5px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
-
-  /* Depth comes from borders, not soft floating shadows. */
-  --shadow-card: 0 1px 0 rgb(23 23 22 / 0.04);
-  --shadow-lift: 0 1px 0 rgb(23 23 22 / 0.06), 0 6px 16px -10px rgb(23 23 22 / 0.25);
-}
-
-html {
-  scroll-behavior: smooth;
+  /* The deck is the only thing on the site with a shadow. */
+  --shadow-card: 0 12px 32px -20px rgb(29 31 34 / 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
@@ -51,18 +44,52 @@ html {
   }
 }
 
+html {
+  min-height: 100%;
+}
+
 body {
-  background-color: var(--color-canvas);
+  /* Sky blue over the whole page, with soft lighter and darker patches like
+     light falling across it. Never fades to white (owner, 2026-11-29).
+     Patches are sized in % of the page, so they spread out on long pages. */
+  min-height: 100%;
+  background:
+    /* Left side: soft, faint light */
+    radial-gradient(55% 28% at 10% 6%, rgb(255 255 255 / 0.32), transparent 70%),
+    radial-gradient(50% 24% at 22% 46%, rgb(255 255 255 / 0.26), transparent 70%),
+    radial-gradient(55% 26% at 15% 88%, rgb(255 255 255 / 0.24), transparent 70%),
+    /* Right side: more patches, wider, still gentle */
+    radial-gradient(70% 32% at 82% 6%, rgb(255 255 255 / 0.34), transparent 72%),
+    radial-gradient(65% 28% at 74% 30%, rgb(255 255 255 / 0.3), transparent 72%),
+    radial-gradient(70% 30% at 88% 54%, rgb(255 255 255 / 0.3), transparent 72%),
+    radial-gradient(65% 28% at 76% 78%, rgb(255 255 255 / 0.28), transparent 72%),
+    radial-gradient(60% 24% at 90% 98%, rgb(255 255 255 / 0.26), transparent 72%),
+    /* Darker patches for depth */
+    radial-gradient(45% 22% at 48% 20%, rgb(100 160 215 / 0.16), transparent 70%),
+    radial-gradient(50% 24% at 40% 66%, rgb(100 160 215 / 0.16), transparent 70%),
+    radial-gradient(45% 20% at 55% 96%, rgb(100 160 215 / 0.14), transparent 70%),
+    var(--color-sky);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* The page title gets a heavier weight and tight spacing. */
+  h1 {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
 }
 
 p {
@@ -70,22 +97,30 @@ p {
 }
 
 ::selection {
-  background-color: var(--color-brand-soft);
-  color: var(--color-brand-strong);
+  background-color: rgb(19 118 179 / 0.15);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-brand);
+  outline: 2px solid var(--color-pick);
   outline-offset: 2px;
 }
 
-@keyframes fade-slide-up {
+/* The next card rises from the stack. */
+@keyframes card-rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+  }
+}
+
+/* The finished card slides off to the left. */
+@keyframes card-leave {
+  to {
+    opacity: 0;
+    transform: translateX(-60%) rotate(-5deg);
   }
 }

@@ -75,6 +75,15 @@ function normalizeUrl(url: string): string {
   }
 }
 
+// House writing rules (see writing-guidelines.md). Applied to headlines and summaries.
+const WRITING_RULES = `Writing rules for headlines and summaries:
+- Plain, conversational English a smart beginner can follow. No jargon you don't explain.
+- Never use em dashes. Use a comma, a colon, parentheses or a new sentence instead.
+- Never use these words or phrases: dive into, unpack, here's the thing, the truth is, game-changer, leverage, navigate, journey, crucial, profound, unlock, landscape, robust, seamless, delve, and "genuinely" or "quietly" as filler.
+- No "It's not X, it's Y" lines, no rhetorical questions, no punchy one-line endings.
+- Don't start neighbouring summaries the same way.
+- Match how strong a claim sounds to how strong the source is. Never invent numbers or quotes.`
+
 const RESEARCH_SYSTEM = `You are the research editor for a free study site for the IAPP AIGP (Artificial Intelligence Governance Professional) exam. Each week you compile the most important developments in AI data governance and privacy for readers who work in, or are studying for, AI governance roles.
 
 In scope:
@@ -105,7 +114,9 @@ For each development, write:
 - Category (one of: ${DEVELOPMENT_CATEGORIES.join(', ')})
 - Region or jurisdiction (for example "EU", "United States", "California", "United Kingdom", "Global")
 - Source: just the publication or organization name (for example "Reuters", "European Commission", "Office of the Governor of California"), and the exact URL you opened
-- The date it happened or was published (YYYY-MM-DD)${skipList}`,
+- The date it happened or was published (YYYY-MM-DD)
+
+${WRITING_RULES}${skipList}`,
     },
   ]
 
@@ -170,7 +181,7 @@ async function format(notes: string): Promise<Development[]> {
     model: FORMAT_MODEL,
     max_tokens: 16000,
     system:
-      'Convert research notes into structured data. Copy facts, URLs, and dates exactly as they appear in the notes. Do not add developments, details, or links that are not in the notes. Write publishedDate as YYYY-MM-DD. The source field must be only the publication or organization name, with no description or commentary. Keep each summary as the 2 or 3 paragraphs from the notes, in plain, neutral language, with paragraphs separated by a blank line.',
+      'Convert research notes into structured data. Copy facts, URLs, and dates exactly as they appear in the notes. Do not add developments, details, or links that are not in the notes. Write publishedDate as YYYY-MM-DD. The source field must be only the publication or organization name, with no description or commentary. Keep each summary as the 2 or 3 paragraphs from the notes, in plain, neutral language, with paragraphs separated by a blank line. If a headline or summary contains an em dash, replace it with a comma, colon, parentheses or a new sentence; change nothing else.',
     messages: [{ role: 'user', content: `Research notes:\n\n${notes}` }],
     output_config: { format: zodOutputFormat(DigestSchema) },
   })

@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { DomainBreakdown } from '../components/DomainBreakdown'
+import { DomainBreakdown, PASS_MARK } from '../components/DomainBreakdown'
 import { buttonClasses } from '../components/Button'
-import { CertBadge } from '../components/CertBadge'
 import { PageShell } from '../components/SiteHeader'
-import { AIGP_SETUP_PATH, certifications } from '../data/certifications'
+import { AIGP_RUN_PATH } from '../data/certifications'
 import { localDataClient } from '../lib/localDataClient'
 import type { Attempt, Domain, DomainScore } from '../lib/types'
 
@@ -12,39 +11,12 @@ interface LocationState {
   attempt?: Attempt
 }
 
-function ScoreRing({ pct }: { pct: number }) {
-  const radius = 52
-  const circumference = 2 * Math.PI * radius
-  const strong = pct >= 70
-  return (
-    <div className="relative h-40 w-40 shrink-0">
-      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="60" cy="60" r={radius} fill="none" strokeWidth="10" className="stroke-line" />
-        <circle
-          cx="60"
-          cy="60"
-          r={radius}
-          fill="none"
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - pct / 100)}
-          className={`transition-[stroke-dashoffset] duration-700 ease-out ${strong ? 'stroke-good' : 'stroke-brand'}`}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-4xl font-extrabold tabular-nums">
-        {pct}%
-      </span>
-    </div>
-  )
-}
+const pctOf = (s: DomainScore) => (s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0)
 
 export function ResultsPage() {
   const { certId = '' } = useParams()
   const location = useLocation()
   const attempt = (location.state as LocationState | null)?.attempt
-  const certification = certifications.find((c) => c.id === certId)
-
   const [scores, setScores] = useState<DomainScore[]>([])
 
   useEffect(() => {
@@ -57,11 +29,11 @@ export function ResultsPage() {
   if (!attempt) {
     return (
       <PageShell>
-        <div className="mx-auto max-w-md px-4 py-20 text-center sm:px-6">
-          <h1 className="text-2xl font-bold">No results to show</h1>
-          <p className="mt-2 text-muted">Finish a quiz to see your score and domain breakdown here.</p>
-          <Link to={AIGP_SETUP_PATH} className={buttonClasses('primary', 'mt-6')}>
-            Start a quiz
+        <div className="mx-auto max-w-xl px-4 py-20 sm:px-6">
+          <h1 className="text-2xl">No results to show</h1>
+          <p className="mt-2 text-muted">Finish a quiz and your score for each domain shows up here.</p>
+          <Link to="/practice" className={buttonClasses('primary', 'mt-6')}>
+            Start practicing
           </Link>
         </div>
       </PageShell>
@@ -71,43 +43,65 @@ export function ResultsPage() {
   const correct = attempt.answers.filter((a) => a.correct).length
   const total = attempt.answers.length
   const pct = total > 0 ? Math.round((correct / total) * 100) : 0
-  const weakCount = scores.filter((s) => s.total > 0 && s.correct / s.total < 0.7).length
+
+  const weakest = [...scores].filter((s) => pctOf(s) < PASS_MARK).sort((a, b) => pctOf(a) - pctOf(b))[0]
 
   return (
     <PageShell>
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="animate-[fade-slide-up_300ms_ease-out] rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line sm:p-8">
-          <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-            <ScoreRing pct={pct} />
-            <div>
-              {certification && <CertBadge certId={certification.id} code={certification.code} />}
-              <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-                {pct >= 70 ? 'Strong result' : 'Keep practicing'}
-              </h1>
-              <p className="mt-2 text-muted tabular-nums">
-                You answered {correct} of {total} questions correctly.
-                {weakCount > 0 && ` ${weakCount} ${weakCount === 1 ? 'domain needs' : 'domains need'} more work.`}
-              </p>
-            </div>
-          </div>
+      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+        <p className="text-sm text-muted">Your score</p>
+        <p className="mt-1 flex items-baseline justify-between gap-6 border-b border-ink/10 pb-4 font-display text-3xl font-semibold tabular-nums">
+          <span>
+            {correct} of {total} correct
+          </span>
+          <span className={pct >= PASS_MARK ? 'text-good' : 'text-bad'}>{pct}%</span>
+        </p>
+
+        <h1 className="mt-10 text-2xl sm:text-3xl">
+          {weakest ? `Work on ${weakest.domainName} next` : `Every domain at ${PASS_MARK}% or better`}
+        </h1>
+        <p className="mt-2 max-w-xl leading-relaxed text-muted">
+          {weakest && scores.length > 1
+            ? `You got ${weakest.correct} of ${weakest.total} there, your lowest in this quiz. Practicing just that domain is the quickest way to improve.`
+            : weakest
+              ? 'Practice it again to get questions you haven’t answered yet.'
+              : 'Practice again to keep it that way. You’ll get questions you haven’t answered yet.'}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {weakest ? (
+            <Link
+              to={AIGP_RUN_PATH}
+              state={{ domainIds: [weakest.domainId] }}
+              className={buttonClasses('primary', 'px-6 py-3 text-base')}
+            >
+              Practice {weakest.domainName}
+            </Link>
+          ) : (
+            <Link
+              to={AIGP_RUN_PATH}
+              state={{ domainIds: attempt.domainIds }}
+              className={buttonClasses('primary', 'px-6 py-3 text-base')}
+            >
+              Practice again
+            </Link>
+          )}
+          <Link to="/practice" className={buttonClasses('secondary', 'px-6 py-3 text-base')}>
+            Choose domains
+          </Link>
         </div>
 
-        <div className="mt-6 rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line sm:p-8">
-          <div className="mb-5 flex items-baseline justify-between gap-4">
-            <h2 className="text-lg font-bold">Breakdown by domain</h2>
-            <span className="text-xs text-muted">Target: 70%</span>
-          </div>
+        <h2 className="mt-14 text-xl">By domain</h2>
+        <div className="mt-5">
           <DomainBreakdown scores={scores} />
         </div>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link to={`/quiz/${certId}/setup`} className={buttonClasses('primary')}>
-            Try again
+        <p className="mt-10 text-sm text-muted">
+          This quiz is saved in your{' '}
+          <Link to="/history" className="font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+            history
           </Link>
-          <Link to="/history" className={buttonClasses('secondary')}>
-            View history
-          </Link>
-        </div>
+          .
+        </p>
       </div>
     </PageShell>
   )

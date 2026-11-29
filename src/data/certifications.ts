@@ -9,4 +9,4 @@ export const certifications: Certification[] = [
   },
 ]
 
-export const AIGP_SETUP_PATH = '/quiz/aigp/setup'
+export const AIGP_RUN_PATH = '/quiz/aigp/run'

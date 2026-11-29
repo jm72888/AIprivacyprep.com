@@ -1,102 +1,143 @@
 ---
-name: AIGP Practice Quiz
-description: A bright, modern practice tool for the IAPP AIGP (AI governance) exam
+name: AIGP Prep
+description: A free practice deck for the IAPP AIGP (AI governance) exam
 colors:
-  canvas: "#f5f7fb"
-  surface: "#ffffff"
-  ink: "#0b1733"
-  muted: "#4f5d77"
-  line: "#e2e8f2"
-  brand: "#2456e8"
-  brand-strong: "#1a43c4"
-  brand-soft: "#eaf0ff"
-  good: "#0b7f57"
-  good-soft: "#e2f6ed"
-  bad: "#c8322f"
-  bad-soft: "#fdeceb"
+  canvas: "#ffffff"
+  ink: "#1d1f22"
+  muted: "#51555c"
+  line: "#dfe2e6"
+  pick: "#1376b3"
+  act: "#1d1f22"
+  good: "#17703e"
+  bad: "#c42b23"
 typography:
-  family: "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
-  display: "800, 2.25rem -> 3.75rem, tracking-tight, leading 1.05"
-  title: "700, 1.875rem -> 2.25rem, tracking-tight"
-  body: "400, 1rem-1.125rem, leading-relaxed"
+  display: "Gabarito (variable): page titles 700, other headings 600, self-hosted"
+  text: "Inter (variable), self-hosted"
 radius:
-  control: "12px (rounded-xl)"
-  container: "16px (rounded-2xl)"
+  control: "6px"
+  choice: "8px"
+  card: "12px"
 ---
 
-# Design System: AIGP Practice Quiz
+# Design system: AIGP Prep
 
-## Overview
+The anti-slop rules here come from the mypromoscore.com project, by way of
+`../Leveling guide generator/design-guidelines.md` (copied 2026-11-29). Writing
+rules are in `writing-guidelines.md`. Where this site knowingly breaks a rule,
+add it to "Exceptions" with the date and reason. Don't quietly break a rule.
 
-**North star: "Clear, bright, confident."** A modern study tool, not a legal
-document. Light cool-white canvas, white cards with soft tinted shadows, one
-confident cobalt brand color, and amber as the AIGP accent. The site is
-focused on the AIGP exam only; CIPP content was removed from the UI.
+## Direction (2026-11-29)
 
-This replaced the earlier "Regulatory Gazette" direction (paper background,
-Newsreader serif italics, mono uppercase labels, § markers, stamp red, sharp
-corners). None of those elements should come back.
+| Line | What it says |
+|---|---|
+| Product | Free AIGP practice questions with an explanation after every answer, for people studying for the exam |
+| Character | Modern, quick, encouraging |
+| World | A stack of flashcards in a phone study app: one card on top, the rest waiting underneath |
+| Moment | The quiz card, just after you check an answer |
+| Signature | The deck. The question is the top card, the cards left in the run peek out underneath and shrink as you go, and a finished card slides off |
 
-## Colors
+**The deck is the only card on the site.** Every other page is flat: sky blue
+(`--color-sky`, #c2def6) over the whole page, with a few soft lighter and
+darker patches like light falling across it, never fading to white (owner,
+2026-11-29), thin rules between rows, no boxes, no tints, no shadows. That's what
+keeps the deck special and stops the site sliding into the stacked-cards look.
 
-- **Brand cobalt** (`brand`): primary buttons, links, selected state, progress.
-  White text on `brand` passes WCAG AA.
-- **Neutrals**: `canvas` page background, `surface` cards, `ink` text,
-  `muted` secondary text (AA on both canvas and surface), `line` borders and
-  dividers.
-- **Semantic**: `good` / `good-soft` for correct answers and scores >= 70%;
-  `bad` / `bad-soft` for wrong answers and scores < 70%.
-- **AIGP amber**: the AIGP code badge (`CertBadge`) and the numbered tiles on
-  domain cards. `src/lib/certTheme.ts` still holds CIPP colors so older
-  history entries render correctly.
-- The hero uses soft blurred brand/teal/amber glows for depth; everywhere
-  else stays flat and bright.
+Directions tried and dropped, so they don't come back:
+- "Regulatory Gazette" (paper, serif italics, mono uppercase labels, § marks)
+- Cobalt with soft hero glows (Plus Jakarta Sans)
+- Graphite and signal orange with petrol blue (warm off-white read as the newer AI default)
+- Printed answer sheet with pencil bubbles (owner: too pen and paper, wanted more modern)
 
-## Typography
+## Standing rules
 
-Plus Jakarta Sans for everything. Weights 400/500/600/700/800 carry the
-hierarchy. Use sentence case, no all-caps labels. Numbers that change or get
-compared (scores, counts, prices) use `tabular-nums`. Headings get
-`text-wrap: balance` globally.
+- Start from a reference, not a list of bans. One bold signature; everything else quiet.
+- No slop tells: no tinted boxes behind icons or tags, no colored side stripes,
+  no glows, no accent-colored headline word, no CTA cards, no stock copy.
+- No icons unless one does a job a word can't (owner, 2026-11-29: domain icons removed).
+- No pills or badges. Plain text or plain numbers.
+- Don't repeat what's already on screen (the stack shows progress, so there's
+  no "Question 7 of 20" label or progress bar; screen readers still get it).
+- No entrance animations on page load and no arrows that nudge on hover. Motion
+  belongs to the deck only.
+- Sentence case everywhere. Hierarchy from size, not heavy weights or capitals.
 
-## Layout
+## Colors, named by job
 
-- Home: `max-w-6xl` sections. Hero is two columns on large screens (copy,
-  stats, and a sample AIGP question card), stacking on mobile. Then a domain
-  grid (one card per AIGP domain, linking to setup with that domain
-  preselected, plus a cobalt "Practice all domains" card), then the cost
-  comparison.
-- Inner pages (setup, quiz, results, history): `max-w-3xl`, content in white
-  cards (`rounded-2xl bg-surface shadow-card ring-1 ring-line`).
-- Every page is wrapped in `PageShell` (sticky blurred top nav + footer with
-  the IAPP non-affiliation note).
+| Token | Job |
+|---|---|
+| `ink` | Text |
+| `muted` | Secondary text (AA on white) |
+| `line` | Rules and borders |
+| `pick` | Blue. "Your pick" and "where you are": selected answer, ticked domain, active nav and tab. Never decoration |
+| `act` | Black. "Do something": main buttons |
+| `good` / `bad` | Right and wrong. Scores at or above 70% are `good` |
 
-## Components
+The blue comes from the color the owner picked in the options round (a bright
+printed-form blue), darkened to `#1376b3` so white text on it passes AA.
 
-- **Button** (`Button` / `buttonClasses`): `primary` (cobalt, tinted shadow),
-  `secondary` (white with ring), `ghost` (text-only). Use `buttonClasses` on
-  `<Link>` rather than nesting a `<button>` inside a link.
-- **CertBadge**: small rounded code chip in the cert's color.
-- **Choice buttons** (quiz): lettered key (A-D) + text. States: default,
-  pending (cobalt ring + soft fill), graded correct (green with check),
-  graded wrong (red with cross), others dimmed. Selecting never grades; only
-  "Check answer" does.
-- **Feedback panel**: soft green/red panel with icon, "Correct" / "Not quite",
-  and the explanation.
-- **Score ring** (results): SVG ring, green at >= 70%, cobalt below.
-- **Domain bars**: rounded bars with a subtle 70% target notch and a
-  "Needs work" tag under 70%.
+## Type
 
-## Interaction
+- **Gabarito** for headings, big numbers and keycaps. Page titles at 700 with
+  tight spacing, other headings at 600.
+- **Inter** for everything people read, including question prompts and answers.
+- History (owner, 2026-11-29): the owner liked the Sora and Inter pairing on
+  drdavidprivacy.com/aigp-accelerator. Since that's another AIGP prep business,
+  Sora was swapped for Gabarito, which is close in feel but less common.
+- Both SIL Open Font License, self-hosted through `@fontsource-variable`
+  (licence files ship inside each package in `node_modules`).
+- Base heading styles live in `@layer base` in `index.css`, so Tailwind classes
+  on a heading (like the question prompt's `font-sans`) can override them.
 
-Transitions 200ms ease-out. Buttons press to `scale(0.98)`. Cards lift
-slightly on hover. Global `:focus-visible` cobalt outline. All motion is
-disabled under `prefers-reduced-motion`.
+## The deck (`src/components/QuestionDeck.tsx`)
 
-## Don'ts
+- Used on the quiz and as a working sample on the home page.
+- Up to two card edges peek out underneath. They disappear on the last card.
+- Top line: domain name on the left, "12 questions left" on the right.
+- Choices: keycap letter, answer text, thin border. Your pick: blue border and
+  blue keycap. After checking: green border on the right answer, red on a wrong
+  pick, the rest muted. Labels say "Your pick" or "Correct". No tinted fills.
+- Explanation: a plain line ("The answer is D." or "D is right.") then the text.
+- Keyboard: A to D (or 1 to 4) picks, Enter checks and moves on. The only hint
+  is the Enter keycap on the button (from `sm` up); the letter keycaps on the
+  answers already show the keys (owner removed "Pick with A to D", 2026-11-29).
+- Buttons sit inside the card, under the answers and above the explanation, so
+  the button never moves when the explanation opens (owner, 2026-11-29).
+- Motion: the card rises in (280ms) and slides off left with a slight turn
+  (200ms). Both are off under reduced motion.
+- It's the only element with a shadow (`shadow-card`).
 
-- No serif or monospace display type, no § glyphs, no "docket" /
-  "determination" style wording.
-- No purple/blue gradients on text or buttons.
-- Don't add new accent hues outside brand, semantic, and AIGP amber.
-- Don't drop `muted` text below its current darkness; lighter grays fail AA.
+## Pages
+
+- **Home:** headline and subtext across the full width, then the sample card
+  with a short "Try one before you start" note beside it (owner, 2026-11-29:
+  not the usual copy-left, example-right hero). Then costs (sourced from
+  the IAPP store, with the check date in the copy), then this week's news.
+- **Practice:** the five domains as a checklist (Setup was merged in, and
+  `/quiz/:certId/setup` redirects here). A bar pinned to the bottom shows the
+  question count and "Start practice". Plain words only: no card-game
+  language like "deal" in the interface (owner, 2026-11-29).
+- **Results:** one line, "3 of 8 correct", with the percentage at the right in
+  green or red (owner, 2026-11-29: no oversized score). Then a headline naming
+  the weakest domain with a button to practice just that, then a row per
+  domain with a bar marked and labeled at 25%, 50% and 75%.
+- **History:** one row per run: domains, date, score, percentage.
+- **Developments:** plain text tabs to filter by category. Hidden for now
+  (owner, 2026-11-29): no nav tab, no links or news section on Home. The
+  page and route still exist at `/developments`.
+
+## Tab icon
+
+`public/favicon.svg`: black "AI" on a slightly rounded square in the page's
+sky blue, with a pale highlight in the top-left corner (owner, 2026-11-29).
+The letters are drawn as shapes, not typed text, so they look the same in
+every browser.
+
+## Exceptions
+
+| Date | Rule | Exception | Why |
+|---|---|---|---|
+| 2026-11-29 | Mypromoscore list warns against cards | The quiz deck is a card stack | It's the signature the owner chose. Held to one place only |
+| 2026-11-29 | "No sticky blurred bars" habit | Practice has a pinned bottom bar (solid, not blurred) | Keeps the start button in reach below a long list |
+| 2026-11-29 | Flat surface, no color wash | Sky blue page with soft light and dark patches (radial gradients) | Owner asked for a lighting effect with more personality. Patches stay subtle, no white, no glow around content. `muted` darkened to #51555c so it passes AA on the blue |
+| 2026-11-29 | (was) sticky header | Header is transparent and scrolls away | A solid sticky header would cut a white strip through the sky |
+| 2026-11-29 | Headings at weight 400 to 500 | Gabarito at 600 (700 for page titles) | Owner chose the bold geometric look, which needs the weight. Still no capitals or colored headline words |
