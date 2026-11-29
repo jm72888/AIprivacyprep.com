@@ -35,20 +35,29 @@ Not in v1 (explicitly deferred): timed exam simulation mode.
   file/DB directly — TBD at implementation time).
 
 ## Tech Stack
-- **Frontend**: modern framework — React with Vite (or Next.js, TBD at
-  implementation time).
-- **Backend/DB**: Supabase (Postgres) for storing the question bank and the
-  user's quiz/score history durably.
-- **Hosting**: deployed to Vercel, accessible via a URL from any device.
-- **Auth**: light single-user authentication (e.g. Supabase auth with one
-  account) — just enough to secure the data as belonging to the owner, not a
-  multi-user system.
+- **Frontend**: React 19 + Vite + TypeScript + Tailwind v4 (decided in
+  Phase 1).
+- **Backend/DB**: **AWS Blocks `Database` Building Block** (managed,
+  CDK-provisioned Postgres-compatible storage) for the question bank and
+  the owner's quiz/score history durably. Replaces the originally planned
+  Supabase backend — decision updated to standardize on AWS-native tooling
+  now that the AWS CLI/IAM is set up. Not yet provisioned; see
+  `ROADMAP.md`'s Phase 2 section.
+- **Hosting**: currently deployed to Vercel (live, see Status in
+  `README.md`). Target architecture is **AWS Blocks `Hosting`**
+  (S3 + CloudFront + Lambda), but migrating off Vercel is a separate,
+  not-yet-scheduled decision — nothing changes here until that migration
+  is explicitly run.
+- **Auth**: **AWS Blocks `AuthCognito` Building Block** (Cognito-backed) —
+  single-user login for the owner today, extensible to multi-user buyer
+  accounts later (e.g. for monetized content) without standing up a second
+  auth system. Replaces the originally planned Supabase auth.
 
 ## Persistence & Access
 - **Owner (you)**: durable, cross-device history — your quiz history and
   scores must survive clearing browser data or switching browsers/devices,
-  via the hosted Supabase DB. Light single-user auth secures this data as
-  yours.
+  via the AWS Blocks `Database` Building Block. `AuthCognito` single-user
+  auth secures this data as yours.
 - **Public visitors**: anonymous, session-only. Anyone can visit, take a
   quiz, and see their own score at the end. No login, no nickname capture,
   no cross-visit history. Their individual results are not stored/reviewable

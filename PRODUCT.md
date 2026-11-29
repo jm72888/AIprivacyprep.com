@@ -42,9 +42,10 @@ attempts over time.
 Phase 1 (current): fully working against local data (`src/data/`), quiz
 attempt history stored in the browser's `localStorage`.
 
-Phase 2 (planned, not started): swap the local data client for a
-Supabase-backed implementation, add light single-user auth for the owner,
-deploy to Vercel.
+Phase 2 (planned, not started): swap the local data client for an AWS
+Blocks `Database`-backed implementation, add `AuthCognito` single-user
+auth for the owner. (Hosting stays on Vercel for now — migrating hosting
+to AWS Blocks `Hosting` is a separate, not-yet-scheduled decision.)
 
 ## Capabilities and Constraints
 
@@ -55,8 +56,8 @@ deploy to Vercel.
 - Public visitors: fully anonymous and session-only — no login, no nickname
   capture, no cross-visit history, results not stored or reviewable by the
   owner, no leaderboard.
-- Owner: durable cross-device history (Phase 2, via Supabase + light
-  single-user auth); only the owner can add/edit questions, visitors can
+- Owner: durable cross-device history (Phase 2, via AWS Blocks `Database`
+  + `AuthCognito`); only the owner can add/edit questions, visitors can
   only take quizzes.
 - Explicitly deferred from v1: timed exam simulation mode.
 - Undecided: exact mechanism for the owner to edit/expand the question bank
@@ -70,9 +71,13 @@ deploy to Vercel.
   outlines. This is a starting point for the owner to edit/expand, not
   official or licensed IAPP content — accuracy is not guaranteed and the app
   has no affiliation with IAPP.
-- `supabase/schema.sql`: planned Phase 2 schema (certifications, domains,
-  questions, attempts, attempt_answers) with row-level security policies
-  matching the public-read / owner-only-write access model above.
+- `supabase/schema.sql`: **superseded** — was the planned Phase 2 schema
+  (certifications, domains, questions, attempts, attempt_answers) with
+  row-level security policies matching the public-read / owner-only-write
+  access model above. Kept as a historical record of the table shape,
+  which carries over conceptually to the AWS Blocks `Database` schema
+  that replaces it; access rules will be enforced via `auth.requireAuth()`
+  in Building Block API methods instead of Postgres RLS.
 - `/Design` folder: reference images for visual style inspiration only, not
   literal layouts (visual-world evidence for DESIGN.md/new-work, not detailed
   further here).

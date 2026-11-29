@@ -1,3 +1,15 @@
+-- SUPERSEDED: this schema targeted a Supabase-hosted Postgres backend.
+-- The Phase 2 backend plan now targets AWS Blocks (`Database` +
+-- `AuthCognito`) instead of Supabase — see ROADMAP.md's Phase 2 section
+-- and context.md's Tech Stack. Never applied to a live database. Kept
+-- here as a historical record of the relational table shape
+-- (certifications, domains, questions, attempts, attempt_answers) and
+-- access rules, which carry over conceptually even though the concrete
+-- schema will be re-expressed in AWS Blocks' own schema format rather
+-- than raw Postgres DDL/RLS, and `auth.users` below has no AWS Blocks
+-- equivalent (Cognito user IDs aren't rows in this database).
+--
+-- Original header, not applied:
 -- Phase 2 schema — not applied yet. Run this against a Supabase project once
 -- one exists, then swap src/lib/localDataClient.ts for a Supabase-backed
 -- implementation of the DataClient interface (src/lib/dataClient.ts).

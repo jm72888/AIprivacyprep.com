@@ -77,27 +77,43 @@ The goal: the app owner's quiz history should survive clearing browser
 data or switching devices. Public visitors stay anonymous/local — this
 phase doesn't change their experience.
 
-- [ ] Stand up a Supabase project and apply `supabase/schema.sql`
-  (already drafted: `certifications`, `domains`, `questions`,
-  `attempts`, `attempt_answers` tables with row-level security —
-  public read on content tables, owner-only read/write on attempts).
+**Stack decision (updated):** the backend now targets [AWS
+Blocks](https://docs.aws.amazon.com/blocks/latest/devguide/what-is-blocks.html)
+instead of Supabase — `Database` for the question bank and attempt
+history, `AuthCognito` for owner login. This is a plan/tooling change
+only; nothing below has been provisioned yet. `supabase/schema.sql` is
+kept for historical reference (marked superseded in its header) — the
+same table shape and access rules carry over, just re-expressed in AWS
+Blocks' own schema format instead of raw Postgres DDL/RLS. Hosting
+(Vercel → AWS Blocks `Hosting`) is a separate, not-yet-scheduled
+decision — the live site stays on Vercel regardless of this backend work.
+
+- [ ] Scaffold an `aws-blocks/` workspace in this repo
+  (`npx @aws-blocks/create-blocks-app .`) and define the `Database`
+  schema: `certifications`, `domains`, `questions`, `attempts`,
+  `attempt_answers` — same shape as `supabase/schema.sql`, public read
+  on content tables, owner-only read/write on attempts (enforced via
+  `auth.requireAuth()` in the Building Block's API methods rather than
+  Postgres RLS).
 - [ ] Migrate the question bank from `src/data/questions/*.ts` into the
-  Supabase `questions` table (one-time seed script, not yet written).
-- [ ] Implement a Supabase-backed `DataClient`
+  `Database` Building Block (one-time seed script, not yet written).
+- [ ] Implement an AWS Blocks-backed `DataClient`
   (`src/lib/dataClient.ts` defines the interface;
   `src/lib/localDataClient.ts` is the current local implementation to
   be swapped out — the interface was deliberately kept small so this
   swap doesn't ripple through the UI layer).
-- [ ] Add light single-user auth (Supabase auth, one account) so the
-  owner's attempts are attributable and RLS can enforce owner-only
-  access — no multi-user system needed.
+- [ ] Add `AuthCognito` for the owner (single account to start) so the
+  owner's attempts are attributable and access is enforced at the API
+  layer — no multi-user system needed yet, though `AuthCognito` supports
+  adding roles/multi-user later (e.g. paid buyer accounts) without a
+  second auth system.
 - [ ] Wire owner auth into `HistoryPage.tsx` and attempt-saving in
-  `QuizPage.tsx` so a logged-in owner's history reads/writes to
-  Supabase instead of `localStorage`; anonymous visitors keep the
-  current local-only behavior unchanged.
+  `QuizPage.tsx` so a logged-in owner's history reads/writes to the
+  `Database` Building Block instead of `localStorage`; anonymous
+  visitors keep the current local-only behavior unchanged.
 - [ ] Decide and build the question-bank editing mechanism — **open
   decision, unresolved in `PRODUCT.md`**: a simple admin UI vs. editing
-  the Supabase table directly. Needs a decision before this phase can
+  the `Database` table directly. Needs a decision before this phase can
   be called done.
 
 ---
